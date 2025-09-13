@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Smart Campus Assistant</title>
+<style>
+  body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; padding: 10px; background: #f5f5f5; }
+  header { text-align: center; margin-bottom: 20px; }
+  #chat-container { display: flex; gap: 20px; }
+  #chat-box { flex: 2; background: white; border: 1px solid #ccc; border-radius: 8px; display: flex; flex-direction: column; height: 600px; }
+  #messages { flex: 1; padding: 15px; overflow-y: auto; background: #fafafa; }
+  .message { margin-bottom: 15px; max-width: 80%; border-radius: 15px; padding: 10px 15px; white-space: pre-line; }
+  .user-message { background: #007bff; color: white; margin-left: auto; text-align: right; }
+  .bot-message { background: #e4e6eb; color: black; margin-right: auto; text-align: left; }
+  #input-area { margin-top: 10px; padding: 10px; border-top: 1px solid #ddd; display: flex; gap: 10px; }
+  #user-input { flex: 1; padding: 10px; font-size: 16px; }
+  button { padding: 10px 20px; cursor: pointer; }
+  #services { flex: 1; max-height: 600px; overflow-y: auto; }
+  .service { padding: 10px; border: 1px solid #ccc; border-radius: 8px; margin-bottom: 10px; }
+  .open { background: #d4edda; }
+  .busy { background: #fff3cd; }
+  .closed { background: #f8d7da; }
+  .suggestions { margin-top: 8px; }
+  .suggestion-button { margin: 3px 3px 0 0; padding: 5px 10px; font-size: 12px; border-radius: 15px; border: none; background: #ddd; cursor: pointer; }
+  #college-info { margin-top: 40px; padding: 15px; background: white; border: 1px solid #ccc; border-radius: 8px;}
+  #college-info h2 { margin-top: 0; }
+  footer { margin-top: 20px; text-align: center; font-size: 12px; color: gray; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Malla Reddy Deemed to be University - Campus Assistant</h1>
+  <p>Your AI-powered campus guide</p>
+</header>
+<div id="chat-container">
+  <div id="chat-box">
+    <div id="messages"></div>
+    <div id="input-area">
+      <input id="user-input" type="text" placeholder="Ask about schedules, dining, library, facilities..." />
+      <button id="send-btn">Send</button>
+    </div>
+  </div>
+  <div id="services">
+    <h3>Campus Services</h3>
+    <div id="services-list"></div>
+  </div>
+</div>
+
+<!-- Added College Info Section -->
+<section id="college-info">
+  <h2>About Malla Reddy Engineering College (MREC)</h2>
+  <p>
+    Established in 2002, MREC is a premier engineering institution in Hyderabad with autonomous status,
+    NBA & NAAC accreditations. It offers B.Tech, MBA, and M.Tech programs across various disciplines,
+    supported by world-class infrastructure, well-equipped labs, a business incubation center, and more.
+  </p>
+  <h3>Vision & Mission</h3>
+  <p>
+    Vision: To be a premier centre of professional education and research, offering quality programs in a socio-economic and ethical ambience.
+  </p>
+  <p>
+    Mission: To impart knowledge on advanced technologies using state-of-the-art infrastructural facilities, inculcate innovation and best practices in education, training and research, and meet changing socio-economic needs ethically.
+  </p>
+  <h3>Highlights</h3>
+  <ul>
+    <li>2400+ placement offers with highest salary package of 56.7 lakhs</li>
+    <li>Industry driven curriculum and leading recruiters like TCS, Wipro, IBM, Amazon</li>
+    <li>Centralized Academic Library with Digital Collections</li>
+    <li>Hostel & Transportation facilities available</li>
+    <li>Centers of Excellence and active student clubs</li>
+  </ul>
+  <h3>Management & Principal Messages</h3>
+  <p>
+    The college leadership is committed to excellence in education, research, innovation, and moulding students into future leaders with a strong ethical foundation.
+  </p>
+  <p><em>For detailed info, contact: principal@mrec.ac.in</em></p>
+</section>
+
+<footer>Smart Campus Assistant &copy; 2025</footer>
+<script>
+  const campusResponses = {
+    dining: {
+      keywords: ["food", "eat", "dining", "cafeteria", "restaurant", "lunch", "dinner", "breakfast", "menu"],
+      response: "🍽 Today's Dining Options:\n\nMain Cafeteria (7AM - 9PM)\n- Breakfast: Pancakes, eggs, fresh fruit\n- Lunch: Grilled chicken, pasta bar, salads\n- Dinner: Pizza, stir-fry, soup of the day\n\nCampus Café (8AM - 6PM)\n- Coffee, sandwiches, snacks\n- Daily special: Turkey club with fries\n\nFood Trucks (11AM - 3PM)\n- Taco Tuesday truck near library\n- Asian fusion truck by student center",
+      suggestions: ["Show me nutritional info", "Any vegetarian options?", "Coffee shop hours"]
+    },
+    library: {
+      keywords: ["library", "study", "books", "research", "quiet", "group study", "computer"],
+      response: "📚 Library Services & Hours:\n\nMain Library\n- Mon-Thu: 7AM - 2AM\n- Fri: 7AM - 10PM\n- Sat: 9AM - 10PM\n- Sun: 10AM - 2AM\n\nAvailable Services:\n- 24/7 study rooms (floors 3-5)\n- Computer lab with printing\n- Research assistance desk\n- Group collaboration spaces\n- Silent study zones\n\nDigital Resources: Access to 50,000+ e-books and academic databases",
+      suggestions: ["Book a study room", "Research help", "Print from my laptop"]
+    },
+    schedule: {
+      keywords: ["schedule", "class", "timetable", "course", "professor", "room", "time"],
+      response: "📅 Your Schedule for Today:\n\n9:00 AM - Computer Science 201\n- Room: Tech Building 315\n- Prof: Dr. Johnson\n\n11:30 AM - Mathematics 301\n- Room: Science Hall 204\n- Prof: Dr. Smith\n\n2:00 PM - Physics Lab\n- Room: Physics Building Lab 2\n- Prof: Dr. Brown\n\nOffice Hours:\n- Dr. Johnson: 3-4 PM (Tech 320)\n- Dr. Smith: 1-2 PM (Science 210)",
+      suggestions: ["Find classroom location", "Professor contact info", "Assignment due dates"]
+    },
+    facilities: {
+      keywords: ["gym", "pool", "recreation", "fitness", "sports", "facilities", "parking", "building"],
+      response: "🏢 Campus Facilities:\n\nRecreation Center (5AM - 11PM)\n- Gym, pool, basketball courts\n- Fitness classes: Yoga at 6PM, Spin at 7PM\n\nStudent Services Building\n- Registrar: 8AM - 5PM\n- Financial Aid: 9AM - 4PM\n- Career Services: 9AM - 5PM\n\nParking:\n- Student lots: Blue & Green zones\n- Visitor parking: Red zones ($5/day)\n- Free shuttle runs every 15 minutes",
+      suggestions: ["Book fitness class", "Parking permits", "Building accessibility"]
+    },
+    admin: {
+      keywords: ["register", "tuition", "payment", "transcript", "graduation", "advisor", "financial"],
+      response: "📋 Administrative Services:\n\nRegistration Office\n- Hours: Mon-Fri 8AM - 5PM\n- Online registration opens: March 15th\n- Late registration fee: $50 after deadline\n\nFinancial Services\n- Tuition due: Beginning of semester\n- Payment plans available\n- Financial aid office: Student Services 201\n\nAcademic Advising\n- Your advisor: Prof. Williams\n- Next appointment: March 10th, 2PM\n- Walk-in hours: Wed 1-3PM",
+      suggestions: ["Schedule advisor meeting", "Payment plan options", "Graduation requirements"]
+    }
+  };
+  const servicesList = [
+    { name: "Main Cafeteria", status: "open", hours: "7:00 AM - 9:00 PM", location: "Student Center, Level 1", notes: "Peak hours: 12-2 PM" },
+    { name: "Library", status: "open", hours: "7:00 AM - 2:00 AM", location: "Central Campus", phone: "(555) 123-4567", notes: "24/7 study rooms available" },
+    { name: "Recreation Center", status: "open", hours: "5:00 AM - 11:00 PM", location: "West Campus", notes: "Pool maintenance 2-3 PM" },
+    { name: "Campus Store", status: "closed", hours: "8:00 AM - 7:00 PM", location: "Student Center, Level 2", notes: "Closes early on Sundays" },
+    { name: "Health Services", status: "busy", hours: "8:00 AM - 6:00 PM", location: "Health Center", phone: "(555) 123-4568", notes: "Appointment recommended" },
+    { name: "IT Help Desk", status: "open", hours: "24/7 Online Support", location: "Library, Level 2", phone: "(555) 123-4569" }
+  ];
+  let messages = [
+    {
+      id: "welcome",
+      content: "👋 Welcome to Malla Reddy Deemed to be University! I'm your Smart Campus Assistant. I can help you with:\n\n• Class schedules and room locations\n• Dining options and menu information\n• Library services and study spaces\n• Campus facilities and hours\n• Administrative procedures and deadlines\n\nWhat would you like to know about today?",
+      isUser: false,
+      timestamp: new Date(),
+      suggestions: ["What's for lunch today?", "Show me my class schedule", "Library hours", "Where can I park?"]
+    }
+  ];
+  const messagesDiv = document.getElementById("messages");
+  const servicesDiv = document.getElementById("services-list");
+  const userInput = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+  function renderMessages() {
+    messagesDiv.innerHTML = "";
+    messages.forEach(msg => {
+      const msgDiv = document.createElement("div");
+      msgDiv.className = "message " + (msg.isUser ? "user-message" : "bot-message");
+      msgDiv.textContent = msg.content;
+      messagesDiv.appendChild(msgDiv);
+      if (!msg.isUser && msg.suggestions) {
+        const suggestionsDiv = document.createElement("div");
+        suggestionsDiv.className = "suggestions";
+        msg.suggestions.forEach(s => {
+          const btn = document.createElement("button");
+          btn.className = "suggestion-button";
+          btn.textContent = s;
+          btn.onclick = () => {
+            userInput.value = s;
+            userInput.focus();
+          };
+          suggestionsDiv.appendChild(btn);
+        });
+        messagesDiv.appendChild(suggestionsDiv);
+      }
+    });
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  }
+  function getResponse(text) {
+    const inputLower = text.toLowerCase();
+    for (const key in campusResponses) {
+      if (campusResponses[key].keywords.some(kw => inputLower.includes(kw))) {
+        return campusResponses[key];
+      }
+    }
+    return {
+      response:
+        "I'm happy to help! You can ask about dining, library, schedules, facilities, or administrative services.",
+      suggestions: ["Dining hours today", "My class schedule", "Study room availability", "Campus map"]
+    };
+  }
+  function sendMessage() {
+    const text = userInput.value.trim();
+    if (!text) return;
+    messages.push({ id: Date.now().toString(), content: text, isUser: true, timestamp: new Date() });
+    renderMessages();
+    userInput.value = "";
+    userInput.disabled = true;
+    sendBtn.disabled = true;
+    setTimeout(() => {
+      const res = getResponse(text);
+      messages.push({ id: (Date.now()+1).toString(), content: res.response, isUser: false, timestamp: new Date(), suggestions: res.suggestions });
+      renderMessages();
+      userInput.disabled = false;
+      sendBtn.disabled = false;
+      userInput.focus();
+    }, 1000);
+  }
+  function statusClass(status) {
+    switch(status) {
+      case "open": return "open";
+      case "busy": return "busy";
+      case "closed": return "closed";
+      default: return "";
+    }
+  }
+  function renderServices() {
+    servicesList.forEach(s => {
+      const sDiv = document.createElement("div");
+      sDiv.className = "service " + statusClass(s.status);
+      sDiv.innerHTML = `<strong>${s.name}</strong> <em>(${s.status})</em><br/>Hours: ${s.hours}${
+        s.location ? "<br/>Location: " + s.location : ""
+      }${s.phone ? "<br/>Phone: " + s.phone : ""}${
+        s.notes ? "<br/>Notes: " + s.notes : ""
+      }`;
+      servicesDiv.appendChild(sDiv);
+    });
+  }
+  sendBtn.onclick = sendMessage;
+  userInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  renderMessages();
+  renderServices();
+</script>
+</body>
+</html>
